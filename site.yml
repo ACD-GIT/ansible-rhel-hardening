@@ -1,0 +1,8 @@
+---
+# ansible-playbook site.yml --check --diff     # see what would change
+# ansible-playbook site.yml --tags ssh,firewall
+- name: Apply RHEL security baseline
+  hosts: rhel_servers
+  become: true
+  roles:
+    - rhel_baseline

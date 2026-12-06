@@ -1,0 +1,7 @@
+---
+all:
+  children:
+    rhel_servers:
+      hosts:
+        rhel9-01.example.internal:
+        rhel9-02.example.internal:

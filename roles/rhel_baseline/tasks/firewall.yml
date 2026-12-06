@@ -1,0 +1,30 @@
+---
+- name: Start firewalld
+  ansible.builtin.service:
+    name: firewalld
+    state: started
+    enabled: true
+
+- name: Open allowed services
+  ansible.posix.firewalld:
+    service: "{{ item }}"
+    permanent: true
+    immediate: true
+    state: enabled
+  loop: "{{ rhel_baseline_firewall_services }}"
+
+- name: Open allowed ports
+  ansible.posix.firewalld:
+    port: "{{ item }}"
+    permanent: true
+    immediate: true
+    state: enabled
+  loop: "{{ rhel_baseline_firewall_ports + ([rhel_baseline_ssh_port ~ '/tcp'] if rhel_baseline_ssh_port | int != 22 else []) }}"
+
+- name: Remove services opened by default that are not on the list
+  ansible.posix.firewalld:
+    service: "{{ item }}"
+    permanent: true
+    immediate: true
+    state: disabled
+  loop: "{{ ['cockpit', 'dhcpv6-client'] | difference(rhel_baseline_firewall_services) }}"

@@ -1,0 +1,50 @@
+---
+- name: Install baseline packages
+  ansible.builtin.dnf:
+    name: [audit, chrony, firewalld, policycoreutils-python-utils, libpwquality, dnf-automatic, aide, sudo]
+    state: present
+
+- name: Remove insecure legacy packages
+  ansible.builtin.dnf:
+    name: [telnet-server, rsh-server, tftp-server, ypserv, xinetd]
+    state: absent
+
+- name: Configure dnf-automatic for security updates only
+  community.general.ini_file:
+    path: /etc/dnf/automatic.conf
+    section: commands
+    option: "{{ item.option }}"
+    value: "{{ item.value }}"
+    mode: "0644"
+  loop:
+    - { option: upgrade_type, value: security }
+    - { option: apply_updates, value: "yes" }
+  when: rhel_baseline_auto_security_updates | bool
+
+- name: Enable dnf-automatic timer
+  ansible.builtin.systemd:
+    name: dnf-automatic.timer
+    enabled: "{{ rhel_baseline_auto_security_updates | bool }}"
+    state: "{{ 'started' if rhel_baseline_auto_security_updates | bool else 'stopped' }}"
+
+- name: Initialise AIDE database (first run only)
+  ansible.builtin.command: aide --init
+  args:
+    creates: /var/lib/aide/aide.db.new.gz
+
+- name: Activate AIDE database
+  ansible.builtin.copy:
+    src: /var/lib/aide/aide.db.new.gz
+    dest: /var/lib/aide/aide.db.gz
+    remote_src: true
+    force: false
+    mode: "0600"
+
+- name: Daily AIDE check
+  ansible.builtin.cron:
+    name: aide-check
+    cron_file: aide
+    user: root
+    hour: "4"
+    minute: "5"
+    job: /usr/sbin/aide --check

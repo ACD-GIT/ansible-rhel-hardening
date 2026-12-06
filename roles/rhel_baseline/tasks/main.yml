@@ -1,0 +1,43 @@
+---
+- name: Only run on RHEL-family 8 or 9
+  ansible.builtin.assert:
+    that:
+      - ansible_os_family == 'RedHat'
+      - ansible_distribution_major_version in ['8', '9']
+    fail_msg: "rhel_baseline supports EL 8/9 only, found {{ ansible_distribution }} {{ ansible_distribution_version }}"
+
+- name: Packages
+  ansible.builtin.import_tasks: packages.yml
+  tags: [packages]
+
+- name: SSH
+  ansible.builtin.import_tasks: ssh.yml
+  tags: [ssh]
+
+- name: Firewall
+  ansible.builtin.import_tasks: firewall.yml
+  tags: [firewall]
+
+- name: SELinux
+  ansible.builtin.import_tasks: selinux.yml
+  tags: [selinux]
+
+- name: Kernel parameters
+  ansible.builtin.import_tasks: sysctl.yml
+  tags: [sysctl]
+
+- name: Auditing
+  ansible.builtin.import_tasks: audit.yml
+  tags: [audit]
+
+- name: Accounts and passwords
+  ansible.builtin.import_tasks: accounts.yml
+  tags: [accounts]
+
+- name: Time
+  ansible.builtin.import_tasks: time.yml
+  tags: [time]
+
+- name: Services
+  ansible.builtin.import_tasks: services.yml
+  tags: [services]

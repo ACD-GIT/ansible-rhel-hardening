@@ -1,0 +1,22 @@
+---
+- name: Enable auditd
+  ansible.builtin.service:
+    name: auditd
+    enabled: true
+    state: started
+
+- name: Audit rules
+  ansible.builtin.copy:
+    src: baseline.rules
+    dest: /etc/audit/rules.d/60-baseline.rules
+    mode: "0600"
+  notify: Load audit rules
+
+- name: Log every sudo command to its own file
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/00-logging
+    mode: "0440"
+    content: |
+      Defaults logfile=/var/log/sudo.log
+      Defaults use_pty
+    validate: /usr/sbin/visudo -cf %s

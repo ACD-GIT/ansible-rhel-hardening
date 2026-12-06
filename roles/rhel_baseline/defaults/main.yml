@@ -1,0 +1,31 @@
+---
+# SSH
+rhel_baseline_ssh_port: 22
+rhel_baseline_ssh_allow_groups: [wheel]
+rhel_baseline_ssh_permit_root_login: "no"
+rhel_baseline_ssh_password_auth: "no"
+rhel_baseline_ssh_max_auth_tries: 4
+rhel_baseline_ssh_client_alive_interval: 300
+
+# Firewall: services and ports to open in the default zone
+rhel_baseline_firewall_services: [ssh]
+rhel_baseline_firewall_ports: []          # e.g. ['8443/tcp']
+
+# Time
+rhel_baseline_ntp_servers: [0.rhel.pool.ntp.org, 1.rhel.pool.ntp.org]
+rhel_baseline_timezone: America/Toronto
+
+# Passwords (pam_pwquality / faillock)
+rhel_baseline_pw_minlen: 14
+rhel_baseline_pw_minclass: 3
+rhel_baseline_faillock_deny: 5
+rhel_baseline_faillock_unlock_time: 900
+
+# Automatic security updates (dnf-automatic): apply only security errata
+rhel_baseline_auto_security_updates: true
+
+# Services that should not run on a server baseline
+rhel_baseline_disabled_services: [cups, avahi-daemon, rpcbind, bluetooth]
+
+rhel_baseline_banner: |
+  Authorized use only. Activity on this system is logged and monitored.

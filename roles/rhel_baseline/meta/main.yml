@@ -1,0 +1,11 @@
+---
+galaxy_info:
+  role_name: rhel_baseline
+  author: Andre Douglas
+  description: Security baseline for RHEL 8/9 and compatible (Rocky, Alma)
+  license: MIT
+  min_ansible_version: "2.15"
+  platforms:
+    - name: EL
+      versions: ["8", "9"]
+dependencies: []

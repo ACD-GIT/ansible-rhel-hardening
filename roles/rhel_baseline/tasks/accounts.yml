@@ -1,0 +1,52 @@
+---
+- name: Password quality
+  ansible.builtin.copy:
+    dest: /etc/security/pwquality.conf.d/60-baseline.conf
+    mode: "0644"
+    content: |
+      minlen = {{ rhel_baseline_pw_minlen }}
+      minclass = {{ rhel_baseline_pw_minclass }}
+      maxrepeat = 3
+      dictcheck = 1
+      enforce_for_root
+
+- name: Account lockout (faillock)
+  ansible.builtin.copy:
+    dest: /etc/security/faillock.conf
+    mode: "0644"
+    content: |
+      deny = {{ rhel_baseline_faillock_deny }}
+      unlock_time = {{ rhel_baseline_faillock_unlock_time }}
+      fail_interval = 900
+      audit
+
+- name: Enable faillock in the authselect profile
+  ansible.builtin.command: authselect enable-feature with-faillock
+  register: rhel_baseline_authselect
+  changed_when: "'already' not in rhel_baseline_authselect.stdout + rhel_baseline_authselect.stderr"
+  failed_when: false
+
+- name: Password ageing for new accounts
+  ansible.builtin.lineinfile:
+    path: /etc/login.defs
+    regexp: "^{{ item.key }}\\s"
+    line: "{{ item.key }}\t{{ item.value }}"
+  loop:
+    - { key: PASS_MAX_DAYS, value: 365 }
+    - { key: PASS_MIN_DAYS, value: 1 }
+    - { key: PASS_WARN_AGE, value: 14 }
+
+- name: Default umask 027
+  ansible.builtin.copy:
+    dest: /etc/profile.d/60-umask.sh
+    mode: "0644"
+    content: "umask 027\n"
+
+- name: Idle shell timeout (15 minutes)
+  ansible.builtin.copy:
+    dest: /etc/profile.d/60-tmout.sh
+    mode: "0644"
+    content: |
+      TMOUT=900
+      readonly TMOUT
+      export TMOUT

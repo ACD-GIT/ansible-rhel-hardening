@@ -1,0 +1,11 @@
+---
+- name: SELinux enforcing
+  ansible.posix.selinux:
+    policy: targeted
+    state: enforcing
+  register: rhel_baseline_selinux
+
+- name: Warn when a reboot is needed for SELinux
+  ansible.builtin.debug:
+    msg: "SELinux was disabled before. Reboot {{ inventory_hostname }} to relabel and enforce."
+  when: rhel_baseline_selinux.reboot_required | default(false)

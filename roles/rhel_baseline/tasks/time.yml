@@ -1,0 +1,17 @@
+---
+- name: Timezone
+  community.general.timezone:
+    name: "{{ rhel_baseline_timezone }}"
+
+- name: Chrony servers
+  ansible.builtin.template:
+    src: chrony.conf.j2
+    dest: /etc/chrony.conf
+    mode: "0644"
+  notify: Restart chronyd
+
+- name: Start chronyd
+  ansible.builtin.service:
+    name: chronyd
+    state: started
+    enabled: true
